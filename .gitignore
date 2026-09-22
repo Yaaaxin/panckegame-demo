@@ -1,0 +1,7 @@
+.godot/
+build/
+exports/
+*.log
+
+# Local Raven source pack
+assets/sprites/
