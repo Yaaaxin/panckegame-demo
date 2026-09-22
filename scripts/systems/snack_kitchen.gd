@@ -1,6 +1,10 @@
 extends RefCounted
 ## Transactional kitchen state: items leave their origin only after a valid drop.
 const COOK_SECONDS := 10.0
+const EGG_SECONDS := 6.0
+enum Egg { EMPTY, COOKING, READY }
+var egg: int = Egg.EMPTY
+var egg_elapsed := 0.0
 enum Pancake { EMPTY, PLAIN, MEAT, VEGETABLE, ROLLED }
 var pancake: int = Pancake.EMPTY
 var sausage_prep := "" # empty, raw, skewered
@@ -36,6 +40,10 @@ func put_on_grill(slot: int) -> bool:
 	return true
 
 func advance(delta: float) -> void:
+	if egg == Egg.COOKING:
+		egg_elapsed = minf(EGG_SECONDS, egg_elapsed + delta)
+		if egg_elapsed >= EGG_SECONDS:
+			egg = Egg.READY
 	for slot in grill.size():
 		if grill[slot] >= 0:
 			grill[slot] = minf(COOK_SECONDS, grill[slot] + delta)
@@ -53,4 +61,18 @@ func consume_sausage(slot: int) -> bool:
 	if not cooked(slot):
 		return false
 	grill[slot] = -1.0
+	return true
+
+func start_egg() -> bool:
+	if egg != Egg.EMPTY:
+		return false
+	egg = Egg.COOKING
+	egg_elapsed = 0.0
+	return true
+
+func consume_egg() -> bool:
+	if egg != Egg.READY:
+		return false
+	egg = Egg.EMPTY
+	egg_elapsed = 0.0
 	return true

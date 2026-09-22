@@ -5,6 +5,10 @@ var checks := 0
 
 func _initialize() -> void:
 	call_deferred("run")
+	create_timer(30.0).timeout.connect(func():
+		push_error("Travel smoke timed out before completing")
+		quit(1)
+	)
 
 func check(condition: bool, message: String) -> void:
 	checks += 1
@@ -59,7 +63,9 @@ func run() -> void:
 	await settle()
 	var game = current_scene
 	check(game.region_id == "shanghai" and game.coins == 52, "business inherits region and remaining travel balance")
-	check(game.get_node("BGM").playing, "business BGM still plays")
+	check(game.background.resource_path == Travel.REGIONS.shanghai.background and game.background.resource_path == Travel.DEFAULT_BACKGROUND, "Shanghai retains its configured fallback instead of snow")
+	check(Travel.REGIONS.heilongjiang.background == "res://assets/visual/snow_village_stall.png", "snow background is scoped to Heilongjiang")
+	check(game.get_node("BGM").playing and game.get_node("BGM").stream.resource_path == Travel.REGIONS.shanghai.bgm, "business BGM uses region configuration")
 	game.coins += 18
 	game.queue.served = 1
 	game.rest()
@@ -79,7 +85,10 @@ func run() -> void:
 	check(map.notice.contains("占位") and int(get_meta("coins")) == before, "upgrade placeholder cannot spend travel coins")
 	map.menu_button.pressed.emit()
 	check(map.notice.contains("占位"), "menu expansion remains a placeholder")
-	current_scene.free()
+	current_scene.get_node("BGM").stop()
+	current_scene.queue_free()
+	current_scene = null
+	await settle()
 	set_meta("current_region", "shanghai")
 	set_meta("coins", 24)
 	var exact := Travel.travel(self, "guangdong")
@@ -88,5 +97,6 @@ func run() -> void:
 	check(not same.ok and int(get_meta("coins")) == 0, "remaining in same region is never charged")
 	for region in Travel.REGIONS:
 		check(not Travel.path_between("heilongjiang", region).is_empty(), "all five stops reachable: " + region)
+	await create_timer(0.1).timeout
 	print("MAP CHECKS %d / FAILURES %d" % [checks, failures])
 	quit(1 if failures else 0)

@@ -26,9 +26,9 @@ static func button(parent: Control, caption: String, rect: Rect2, callback: Call
 	result.add_theme_font_override("font", font())
 	result.add_theme_font_size_override("font_size", 22)
 	result.add_theme_color_override("font_color", CREAM)
-	result.add_theme_stylebox_override("normal", box(GREEN, 14, Color("#244c3c")))
-	result.add_theme_stylebox_override("hover", box(Color("#55977d"), 14, GOLD))
-	result.add_theme_stylebox_override("pressed", box(Color("#285741"), 14, GOLD))
+	result.add_theme_stylebox_override("normal", box(Color("#705034"), 3, Color("#bd925d")))
+	result.add_theme_stylebox_override("hover", box(Color("#8c6843"), 3, GOLD))
+	result.add_theme_stylebox_override("pressed", box(Color("#513c29"), 3, GOLD))
 	result.pressed.connect(callback)
 	parent.add_child(result)
 	return result

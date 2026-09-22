@@ -4,6 +4,7 @@ const Travel = preload("res://scripts/systems/travel_map.gd")
 const PAPER := Color("#f7edce")
 const SEA := Color("#dae8df")
 const INK := Color("#443d30")
+const Art = preload("res://scripts/ui/food_art.gd")
 var chinese_font := Style.font()
 var coins := 0
 var served := 0
@@ -22,6 +23,7 @@ var move_progress := 0.0
 var elapsed := 0.0
 
 func _ready() -> void:
+	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	Travel.ensure(get_tree())
 	selected = Travel.current(get_tree())
 	coins = int(get_tree().get_meta("coins", 0))
@@ -48,7 +50,7 @@ func _ready() -> void:
 	stay_button.add_theme_font_size_override("font_size", 18)
 	upgrade_button = Style.button(self, "升级设备 · 占位", Rect2(1148, 872, 158, 48), func(): show_notice("升级设备暂为占位，先把小摊开遍五地吧。"))
 	upgrade_button.name = "UpgradePlaceholder"
-	menu_button = Style.button(self, "增加菜品 · 占位", Rect2(1317, 872, 158, 48), func(): show_notice("增加菜品暂为占位，目前经营煎饼果子和烤肠。"))
+	menu_button = Style.button(self, "增加菜品 · 占位", Rect2(1317, 872, 158, 48), func(): show_notice("增加菜品暂为占位，目前经营煎饼、烤肠、煎蛋。"))
 	menu_button.name = "MenuPlaceholder"
 	upgrade_button.add_theme_font_size_override("font_size", 17)
 	menu_button.add_theme_font_size_override("font_size", 17)
@@ -287,7 +289,12 @@ func _draw_journal() -> void:
 		text_at(lines[index], Vector2(1144, 543 + index * 29), 18, Color("#8c7a5b"))
 	draw_line(Vector2(1143, 591), Vector2(1450, 591), Color("#d2bc92"), 1)
 	if selected == current:
-		text_at("招牌  煎饼果子 / 烤肠", Vector2(1145, 623), 19)
+		var index := 0
+		for food in Art.NAMES:
+			var icon_point := Vector2(1162 + index * 103, 617)
+			Art.icon(self, food, icon_point, 1)
+			text_at(Art.NAMES[food], icon_point + Vector2(20, 6), 17)
+			index += 1
 		text_at("营业不收路费，赚够了再出发", Vector2(1145, 657), 17, Color("#8c7a5b"))
 	else:
 		var route := Travel.route_between(current, selected)

@@ -1,0 +1,17 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/customer/tourist.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/customer/tourist_order_bubble.gd" id="2"]
+
+[node name="Tourist" type="Node2D"]
+texture_filter = 1
+script = ExtResource("1")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
+texture_filter = 1
+centered = false
+
+[node name="OrderBubble" type="Node2D" parent="."]
+position = Vector2(0, -282)
+z_index = 2
+script = ExtResource("2")

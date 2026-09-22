@@ -4,7 +4,7 @@ const START_REGION := "heilongjiang"
 const DEFAULT_BACKGROUND := "res://assets/visual/street.png"
 const DEFAULT_BGM := "res://music/黑龙江-动次打次打次秧歌会.mp3"
 const REGIONS := {
-	"heilongjiang": {"name": "黑龙江", "subtitle": "从北国烟火，开启小食之旅", "description": "第一站，从一张热煎饼开始。\n招呼游客，攒下下一程的路费。", "coordinates": Vector2(126.6, 45.8), "color": Color("#6a9d9b"), "icon": "snow", "background": DEFAULT_BACKGROUND, "bgm": DEFAULT_BGM},
+	"heilongjiang": {"name": "黑龙江", "subtitle": "从北国烟火，开启小食之旅", "description": "第一站，从一张热煎饼开始。\n招呼游客，攒下下一程的路费。", "coordinates": Vector2(126.6, 45.8), "color": Color("#6a9d9b"), "icon": "snow", "background": "res://assets/visual/snow_village_stall.png", "bgm": DEFAULT_BGM},
 	"shanghai": {"name": "上海", "subtitle": "江风与霓虹之间的烟火气", "description": "东部路线的中转站。\n向西去四川，向南去广东。", "coordinates": Vector2(121.47, 31.23), "color": Color("#bd7868"), "icon": "city", "background": DEFAULT_BACKGROUND, "bgm": DEFAULT_BGM},
 	"sichuan": {"name": "四川", "subtitle": "慢下来，在街巷里摆个摊", "description": "西南的小食驿站。\n从这里继续走向辽阔的新疆。", "coordinates": Vector2(104.07, 30.67), "color": Color("#72946a"), "icon": "bamboo", "background": DEFAULT_BACKGROUND, "bgm": DEFAULT_BGM},
 	"xinjiang": {"name": "新疆", "subtitle": "越过山与沙，追一场落日", "description": "这一程更远，路费也更高。\n从四川出发，开启西行之旅。", "coordinates": Vector2(87.62, 43.83), "color": Color("#c99b55"), "icon": "mountain", "background": DEFAULT_BACKGROUND, "bgm": DEFAULT_BGM},
