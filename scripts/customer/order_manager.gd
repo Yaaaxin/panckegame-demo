@@ -8,17 +8,19 @@ var description: Label
 var row: HBoxContainer
 
 func _ready() -> void:
-	title = UI.label_at(self, "", Rect2(0, 8, 1120, 32), 24)
-	row = UI.icon_row(self, Rect2(40, 48, 1040, 64))
-	description = UI.label_at(self, "", Rect2(0, 118, 1120, 32), 20)
+	title = UI.label_at(self, "", Rect2(0, 4, 800, 30), 22)
+	row = UI.icon_row(self, Rect2(20, 40, 760, 64))
+	description = UI.label_at(self, "", Rect2(0, 106, 800, 30), 18)
 
 func next_order() -> void:
-	var pool: Array[String] = []
-	for item in DATA.ITEMS:
-		pool.append(item.id)
+	var pool: Array[String] = ["egg", "meat", "vegetable", "sauce", "cheese"]
 	pool.shuffle()
-	current_order.assign(pool.slice(0, 3))
+	current_order.assign(pool.slice(0, randi_range(3, 4)))
+	# Three out of five always include at least one foldable topping.
 	customer_number += 1
+	show_order()
+
+func show_order() -> void:
 	title.text = "当前顾客订单  /  第 %d 位顾客" % customer_number
 	var names := PackedStringArray()
 	for id in current_order:
@@ -32,4 +34,3 @@ func matches(dish: Array[String]) -> bool:
 	expected.sort()
 	actual.sort()
 	return actual == expected
-
