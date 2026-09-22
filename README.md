@@ -1,80 +1,75 @@
-# 煎饼果子摊 - Prototype
+# 景区小食铺 · 可视化试玩版
 
-使用 Godot 4.3 + GDScript 的 2D 像素料理经营原型。第二阶段已实现面糊、摊饼、加热、鸡蛋凝固、翻面、刷酱、配料、折叠及拖动交付的完整循环，保留菜单、随机订单、金币和 ESC 返回。
+基于 GitHub `Yaaaxin/game001` 的 `feature/cooking-interaction` 分支、提交 `1ea3cabed6a8765fa5a868fc40d9a47d49eb5536`。这一版简化为煎饼果子和烤肠，把原来的操作面板改成可直接拖拽的景区小摊。
 
-## 运行
+## 在本地打开
 
-用 Godot 4.3 导入根目录的 `project.godot`，按 F5。启动场景为 `scenes/menu/start_menu.tscn`，默认窗口为 1280×720，使用 Compatibility 渲染器、nearest 过滤及整数 viewport 缩放。16×16 图标通常以 48×48 或 64×64 显示，仅简单翻面和折叠动画会临时缩放煎饼。
+1. 解压完整项目，保留所有文件夹。
+2. 打开 Godot 项目管理器，点击「导入」，选择这里的 `project.godot`。
+3. 导入后按 **F5**（运行项目），进入休息界面，点击「开始营业」。
+4. 不要用 F6 运行旧的单独组件场景。当前入口是 `scenes/menu/start_menu.tscn`。
 
-## 操作
+使用 Godot 4 / GDScript / Compatibility 渲染器。已在 Windows、Godot **4.7.2** 实测；项目沿用 Godot 4.3 功能范围，未单独验证 4.3。逻辑画布为 1536×1024，初始窗口 1152×768，缩放保持比例。中文字体通过 SystemFont 使用本机的微软雅黑、Noto Sans CJK SC 或苹方；不捆绑商业字体文件。
 
-1. 把锅下方的面糊盆拖到锅中央，松开倒入面糊。
-2. 按住面糊在锅内画圈；累计移动达到阈值后摊开并自动加热，进度条实时反馈。
-3. 订单需要鸡蛋时，在第一面加热期间拖入鸡蛋。鸡蛋需 2 秒凝固；不需要鸡蛋的订单可跳过。
-4. 第一面加热约 5 秒且鸡蛋已凝固时，提示可以翻面；把右侧铲子拖到饼上。第一面加热达到 8 秒仍未翻面会焦掉，鸡蛋不会重置火候。
-5. 第二面加热 2 秒后自动离火，进入配料阶段。
-6. 需要酱料时，按住酱料拖入饼内，继续在表面刷动；进度达到 100% 后在饼上松开才完成。普通点击或直接拖入松开不算刷酱，松在外面取消此次刷酱。
-7. 按订单拖入肉、蔬菜或奶酪，每种最多一次。至少加入一种配料后可点击“折叠煎饼”。
-8. 把折好的煎饼拖到右上角“交给顾客”区域，按实际鸡蛋、酱料及配料核对，忽略配料顺序。
+## 怎么玩
 
-正确 +10 金币，错误 -5，最低为 0；交付后锁定操作 1 秒，再清空并生成下一单。订单随机选 3～4 种不同食材，不包含固定面饼，保证至少一种可折叠配料。焦掉立即扣 5（仅一次），不能交付；把焦饼拖入垃圾桶后给同一位顾客重做。也可主动把未完成料理拖入垃圾桶清空，不扣分。
+**煎饼果子**
 
-拖错区域或阶段不允许时不会添加食材。拖放使用跟随鼠标的预览，松开后预览消失，来源卡片始终保留。ESC 包括拖动期间均可返回菜单；重新开始重置金币、顾客和营业计时。失去应用焦点会取消当前拖动。时间显示为本次营业累计时间，不设倒计时失败。
+1. 从左下角拿一张「饼皮」，拖到大圆形操作板上。
+2. 把「肉」拖到饼上。
+3. 把「蔬菜」拖到饼上。
+4. 按住饼，从左向右拖动一段距离（逻辑画布 90 像素以上），在操作板上松手，卷起。
+5. 把卷好的煎饼拖到点了煎饼的游客身上。
 
-## CookingState 与职责
+煎饼无需等待、加蛋、刷酱、翻面或包装。配料顺序固定，每种只放一次。
 
-`EMPTY → BATTER → SPREAD → COOKING_SIDE_1 → READY_TO_FLIP → COOKING_SIDE_2 → READY_FOR_TOPPINGS → FOLDED → FINISHED`；第一面超时进入 `BURNT`。丢弃重置为 `EMPTY`。
+**烤肠**
 
-`Pancake` 独立维护状态、计时、鸡蛋、酱料、配料、保留的 `quality` 字段、步骤提示及简单视觉。`SPREAD` 是摊开瞬间的状态，下一个更新自动开始加热。所有加热时间及摊饼、刷酱距离阈值都集中在 `scripts/cooking/pancake.gd` 常量中。
+1. 把右下角「生烤肠」拖到中间的小方木板（串签区）。
+2. 从竹签筒拖一根「竹签」到木板上的烤肠。
+3. 把插好签的烤肠拖到右侧烤肠机的任意空烤位。
+4. 等待 **10 秒**。三个烤位独立计时，进度条显示「可交付」后取走。
+5. 把熟烤肠拖到点了烤肠的游客身上。
 
-`CookingStation` 负责鼠标捕获、拖放目标和操作反馈；`Game` 只协调订单结算、金币及切换顾客；`OrderManager` 负责随机订单与配方核对。当前采用占位锅和煎饼，不含复杂制作美术。
+拖起时食材跟随鼠标，目标区域发光。拖错位置会放回原处。生肠、没插签的肠、未完成的煎饼不能交付。
 
-## 目录结构
+**游客和营业**
 
-- `assets/sprites/`、`assets/audio/`、`assets/fonts/`：图片、音频和字体资源。
-- `scenes/menu/start_menu.tscn`、`scripts/ui/start_menu.gd`：开始菜单。
-- `scenes/game/game.tscn`、`scripts/game/game.gd`：组装游戏、结算和场景切换。
-- `scenes/cooking/cooking_station.tscn`、`scripts/cooking/cooking_station.gd`：料理台状态和操作。
-- `scenes/cooking/pancake.tscn`、`scripts/cooking/pancake.gd`：独立制作对象、状态及提示。
-- `scenes/cooking/drag_item.tscn`、`scripts/cooking/drag_item.gd`：通用食材拖动来源卡片。
-- `scenes/cooking/tools/spatula.tscn`、`scripts/cooking/tools/spatula.gd`：铲子工具。
-- `scripts/cooking/pan.gd`：锅的占位绘制。
-- `scenes/cooking/ingredient_button.tscn`、`scripts/cooking/ingredient_button.gd`：保留第一版组件，目前不用于料理台。
-- `scenes/customer/order_panel.tscn`、`scripts/customer/order_manager.gd`：订单生成、显示和核对。
-- `scenes/ui/hud.tscn`、`scripts/ui/hud.gd`：金币与营业时间。
-- `scripts/ui/pixel_ui.gd`：共享 RPG 风格主题及 UI 创建辅助函数。
-- `scripts/systems/ingredients.gd`：集中定义食材 id、名称、texture 和原图来源。
-- `assets/game/ingredients/`：实际使用的 6 张原尺寸 PNG。
-- `tests/gameplay_smoke.gd`：通过鼠标及键盘事件运行完整流程测试。
-- `tests/cooking_smoke.gd`：状态边界、火候、鸡蛋凝固及重复操作测试。
-- 原有 `scenes/main/main.tscn`、`scenes/ui/prototype_screen.tscn` 和 `scripts/main.gd` 保留作基础框架参考，不作为启动入口。
+- 游客从右侧走入，最多三位在柜台排队；顾客离开后，后面的人会向前移动。
+- 顾客的气泡显示菜品图案和剩余数量；可随机点单品、两根烤肠或两种小吃的混合订单。
+- 第一位游客固定点一份煎饼加一根烤肠，便于熟悉两条流程；后续订单随机。
+- 一份做好就能先交一份；全部收到后游客道谢离开。可以服务任何已经站定的游客。
+- 煎饼每份 12 元，烤肠每根 6 元。错误交付不扣钱、不消耗食物。
+- 点击右上角「暂停」或按 **Esc** 暂停；再按恢复。暂停冻结烤制与游客移动。
+- 点击「收摊休息」回到休息界面。收入和累计接待数在本次应用运行内保留，再营业时重新准备食物和订单。
+- 升级设备与增加菜品都是可点击的**提示占位**，没有升级效果，也不扣金币。
+- 当前无顾客耐心、烤焦、库存、音效、关卡结束和磁盘存档；关闭应用后收入重置。
 
-空目录通过 `.gitkeep` 保留。后续按功能拆分独立场景和脚本，减少多人协作时对主场景的同时修改。Git 忽略 Godot 缓存、构建、导出目录及日志。
+## 当前代码入口
 
-标题使用系统字体，不包含大型字体文件；Windows 优先使用微软雅黑，其他系统需安装支持中文的字体（例如 Noto Sans CJK SC）。
+| 文件 | 职责 |
+| --- | --- |
+| `scripts/game/game.gd` | 摊位画面、鼠标/触摸拖拽、目标提示、交付和暂停 |
+| `scripts/systems/snack_kitchen.gd` | 简化制作状态、串签区、三个独立烤位 |
+| `scripts/customer/tourist_queue.gd` | 随机订单、进场、排队推进、分次交付和离场 |
+| `scripts/ui/start_menu.gd` | 休息界面与升级/菜品占位 |
+| `scripts/ui/stall_style.gd` | 中文字体与公共样式 |
+| `assets/visual/` | 新的背景、设备、游客、食物图集 |
+| `tests/gameplay_smoke.gd` | 输入事件驱动的端到端玩法检查 |
 
-## Raven Fantasy Icons 来源
+旧的 `scripts/cooking/`、`scripts/customer/order_manager.gd`、对应组件场景及像素素材保留作协作者上一版的参考，当前主场景不再引用。原版说明保存在 `docs/PREVIOUS_README.md`，含原有 Raven Fantasy Icons 的来源信息。
 
-继续复用以下 6 张图，第二阶段没有新增或处理原始素材。面包图临时代替面糊盆，奶酪 id 为 `cheese`，图片文件名仍保留 `extra.png`。图标是 prototype 语义替代。未使用 RPG Maker 专用素材。`assets/sprites/.gdignore` 将原始归档排除出 Godot 资源扫描；运行只依赖 `assets/game/ingredients/`。
-
-| 食材 | 原图完整路径 | 运行时完整路径 |
-| --- | --- | --- |
-| 面糊（面包占位图） | E:/ART/GAME/game001/assets/sprites/Separated Files/16x16/fa514.png | E:/ART/GAME/game001/assets/game/ingredients/bread.png |
-| 煎蛋 | E:/ART/GAME/game001/assets/sprites/Separated Files/16x16/fa487.png | E:/ART/GAME/game001/assets/game/ingredients/egg.png |
-| 肉 | E:/ART/GAME/game001/assets/sprites/Separated Files/16x16/fa481.png | E:/ART/GAME/game001/assets/game/ingredients/meat.png |
-| 蔬菜 | E:/ART/GAME/game001/assets/sprites/Separated Files/16x16/fa445.png | E:/ART/GAME/game001/assets/game/ingredients/vegetable.png |
-| 酱料 | E:/ART/GAME/game001/assets/sprites/Separated Files/16x16/fa469.png | E:/ART/GAME/game001/assets/game/ingredients/sauce.png |
-| 奶酪 | E:/ART/GAME/game001/assets/sprites/Separated Files/16x16/fa497.png | E:/ART/GAME/game001/assets/game/ingredients/extra.png |
+新图像使用内置 imagegen 生成；未使用《沙威玛传奇》的原始图像资源。生成方式与完整提示词见 `docs/ART_ASSETS.md`。图集在运行时按网格读取，不需要额外图像处理工具。
 
 ## 验证
 
-在项目根目录执行 PowerShell：
+把 `godot` 替换为本机的 Godot 可执行文件路径：
 
 ```powershell
-& 'E:\ART\GAME\GODOT\Godot_v4.3\Godot_v4.3-stable_win64_console.exe' --headless --path . --editor --import --quit
-& 'E:\ART\GAME\GODOT\Godot_v4.3\Godot_v4.3-stable_win64_console.exe' --headless --path . --script res://tests/gameplay_smoke.gd
+godot --headless --path . --editor --import --quit
+godot --headless --path . --script res://tests/gameplay_smoke.gd
 ```
 
-另运行 `--headless --path . --script res://tests/cooking_smoke.gd` 验证独立状态机。Gameplay smoke 使用真实鼠标和键盘输入事件，覆盖完整制作与交付；状态边界使用可控时间推进，同时检查实际 `_process` 计时确实增加。用相同 gameplay 命令去掉 `--headless` 并追加 `-- --capture`，可运行窗口测试并在被 Git 忽略的 `.godot/` 中保存菜单及料理台截图。
+自动检查覆盖制作顺序、拖拽卷起、错误落点、混合订单分次交付、未熟不可交付、三个独立烤位、暂停、队列推进和休息界面占位。另已使用实际窗口渲染检查画面，并等待真实 10 秒验证烤制完成。
 
-原型不包含存档、升级、多天、角色移动、库存、复杂经济或音效系统。
+这是可在 Godot 中直接继续开发的原型工程。
