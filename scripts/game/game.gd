@@ -3,6 +3,7 @@ extends Control
 const Kitchen = preload("res://scripts/systems/snack_kitchen.gd")
 const Queue = preload("res://scripts/customer/tourist_queue.gd")
 const Style = preload("res://scripts/ui/stall_style.gd")
+const Travel = preload("res://scripts/systems/travel_map.gd")
 const BACKGROUND = preload("res://assets/visual/street.png")
 const EQUIPMENT = preload("res://assets/visual/equipment.png")
 const TOURISTS = preload("res://assets/visual/tourists.png")
@@ -31,12 +32,22 @@ var hint := "先从左下角拿一张饼皮，拖到圆形操作板上"
 var hint_time := 5.0
 var pause_button: Button
 var back_button: Button
+var region_id := Travel.START_REGION
+var stall_background: Texture2D = BACKGROUND
 
 func _ready() -> void:
+	region_id = Travel.current(get_tree())
+	var region: Dictionary = Travel.REGIONS[region_id]
+	stall_background = load(region.background) as Texture2D
+	var player: AudioStreamPlayer = $BGM
+	if player.stream.resource_path != str(region.bgm):
+		player.stop()
+		player.stream = load(region.bgm) as AudioStream
+		player.play()
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	coins = int(get_tree().get_meta("coins", 0))
 	pause_button = Style.button(self, "暂停", Rect2(1210, 34, 105, 52), toggle_pause)
-	back_button = Style.button(self, "收摊休息", Rect2(1330, 34, 155, 52), rest)
+	back_button = Style.button(self, "收摊看地图", Rect2(1330, 34, 155, 52), rest)
 	queue.spawn({"pancake": 1, "sausage": 1})
 	get_window().focus_exited.connect(cancel_drag)
 	queue_redraw()
@@ -199,13 +210,13 @@ func atlas(texture: Texture2D, index: int, columns: int, rows: int, rect: Rect2,
 
 func _draw() -> void:
 	# Draw background in bands so the working counter has room and hides visitors' lower bodies.
-	draw_texture_rect_region(BACKGROUND, Rect2(0, 0, 1536, 536), Rect2(0, 0, 1536, 536))
+	draw_texture_rect_region(stall_background, Rect2(0, 0, 1536, 536), Rect2(0, 0, 1536, 536))
 	for customer in queue.departing:
 		draw_customer(customer, false)
 	for index in queue.customers.size():
 		draw_customer(queue.customers[index], true)
-	draw_texture_rect_region(BACKGROUND, Rect2(0, 520, 1536, 416), Rect2(0, 536, 1536, 212))
-	draw_texture_rect_region(BACKGROUND, Rect2(0, 936, 1536, 88), Rect2(0, 748, 1536, 276))
+	draw_texture_rect_region(stall_background, Rect2(0, 520, 1536, 416), Rect2(0, 536, 1536, 212))
+	draw_texture_rect_region(stall_background, Rect2(0, 936, 1536, 88), Rect2(0, 748, 1536, 276))
 	draw_counter()
 	draw_header()
 	if not dragging.is_empty() and dragging != "roll":
@@ -219,7 +230,7 @@ func _draw() -> void:
 
 func draw_header() -> void:
 	rounded(Rect2(60, 25, 360, 68), Color("#fff1cf"), 15, Color("#87522b"))
-	words("景 区 小 食 铺", Vector2(93, 69), 33)
+	words("%s · 小食铺" % Travel.REGIONS[region_id].name, Vector2(83, 68), 29)
 	rounded(Rect2(820, 33, 370, 54), Color("#fff1cf"), 15, Color("#87522b"))
 	draw_circle(Vector2(848, 59), 14, Style.GOLD)
 	words("%d 元" % coins, Vector2(873, 68), 25)

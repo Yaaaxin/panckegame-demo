@@ -111,9 +111,8 @@ func run() -> void:
 	var menu = load("res://scenes/menu/start_menu.tscn").instantiate()
 	root.add_child(menu)
 	await process_frame
-	var menu_buttons: Array = menu.get_children().filter(func(child): return child is Button)
-	check(menu_buttons.size() == 3, "rest screen contains start and two placeholder buttons")
-	menu_buttons[1].pressed.emit()
+	check(menu.region_buttons.size() == 5 and not menu.action_button.disabled, "map has five selectable stops and a free local business action")
+	menu.upgrade_button.pressed.emit()
 	check(menu.notice.contains("占位") and menu.coins == 0, "upgrade placeholder never spends coins")
 	menu.free()
 	await create_timer(0.1).timeout
