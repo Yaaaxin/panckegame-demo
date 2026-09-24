@@ -1,52 +1,116 @@
-# 煎饼果子摊 - Prototype
+# 景区小食铺 · 五地区旅行与三种小吃试玩版
 
-使用 Godot 4.3 + GDScript 的 2D 像素料理经营原型。当前可完成开始菜单 → 接订单 → 添加食材 → 提交得分 → 下一位顾客。
+基于现有 `feature/visual-two-snacks` 继续开发，保留游客、队列、分次交付、金币和暂停，休息入口升级为中国旅行地图。黑龙江营业背景为用户提供的像素雪乡，五地均可经营煎饼果子、烤肠和煎蛋，并接待三个动态角色。历史基础来自 `feature/cooking-interaction` 分支提交 `1ea3cabed6a8765fa5a868fc40d9a47d49eb5536`，旧复杂煎饼状态机仅作参考。
 
-## 运行
+## 在本地打开
 
-用 Godot 4.3 导入根目录的 `project.godot`，按 F5。启动场景为 `scenes/menu/start_menu.tscn`，默认窗口为 1280×720，使用 Compatibility 渲染器、nearest 过滤及整数 viewport 缩放。16×16 图标以 64×64 显示，点击短暂放大至 80×80。
+1. 解压完整项目，保留所有文件夹。
+2. 打开 Godot 项目管理器，点击「导入」，选择这里的 `project.godot`。
+3. 导入后按 **F5**（运行项目），进入中国旅行地图，点击「在黑龙江开摊」。
+4. 不要用 F6 运行旧的单独组件场景。当前入口是 `scenes/menu/start_menu.tscn`。
 
-菜单提供开始、设置提示及退出。鼠标点击下方 6 种食材添加到料理台；清空可重做；提交会比较食材及数量（忽略顺序）。正确 +10 金币，错误 -5，最低为 0；结算锁定操作 1 秒后自动清空并生成下一份订单。每单随机 3 种不同食材，料理台最多容纳 6 份，重复食材计入核对。ESC 返回菜单，重新开始会重置金币、顾客和计时。时间显示为本次营业的累计时间，不设倒计时失败。
+使用 Godot 4 / GDScript / Compatibility 渲染器，验证使用 Windows、Godot **4.3 stable**；保留项目原有的 4.7 features 标记。逻辑画布为 1536×1024，初始窗口 1152×768，缩放保持比例。游戏纹理使用 nearest；Ghost 图标按原始 32×32 的整数倍绘制。中文字体通过 SystemFont 使用本机的微软雅黑、Noto Sans CJK SC 或苹方；不捆绑商业字体文件。
 
-## 目录结构
+## 怎么玩
 
-- `assets/sprites/`、`assets/audio/`、`assets/fonts/`：图片、音频和字体资源。
-- `scenes/menu/start_menu.tscn`、`scripts/ui/start_menu.gd`：开始菜单。
-- `scenes/game/game.tscn`、`scripts/game/game.gd`：组装游戏、结算和场景切换。
-- `scenes/cooking/cooking_station.tscn`、`scripts/cooking/cooking_station.gd`：料理台状态和操作。
-- `scenes/cooking/ingredient_button.tscn`、`scripts/cooking/ingredient_button.gd`：可复用食材按钮及点击反馈。
-- `scenes/customer/order_panel.tscn`、`scripts/customer/order_manager.gd`：订单生成、显示和核对。
-- `scenes/ui/hud.tscn`、`scripts/ui/hud.gd`：金币与营业时间。
-- `scripts/ui/pixel_ui.gd`：共享 RPG 风格主题及 UI 创建辅助函数。
-- `scripts/systems/ingredients.gd`：集中定义食材 id、名称、texture 和原图来源。
-- `assets/game/ingredients/`：实际使用的 6 张原尺寸 PNG。
-- `tests/gameplay_smoke.gd`：通过鼠标及键盘事件运行完整流程测试。
-- 原有 `scenes/main/main.tscn`、`scenes/ui/prototype_screen.tscn` 和 `scripts/main.gd` 保留作基础框架参考，不作为启动入口。
+**地图与旅行**
 
-空目录通过 `.gitkeep` 保留。后续按功能拆分独立场景和脚本，减少多人协作时对主场景的同时修改。Git 忽略 Godot 缓存、构建、导出目录及日志。
+地图替代了原先独立的休息面板。起点是黑龙江，初始余额为 0；在当前地点营业无需花钱。点击地图上的地点，可以查看直达路线、路费或中转提示。选择有连线的地点后，点击「前往…」支付路费，小摊沿路线移动，抵达后再点击「在…开摊」。
 
-标题使用系统字体，不包含大型字体文件；Windows 优先使用微软雅黑，其他系统需安装支持中文的字体（例如 Noto Sans CJK SC）。
+| 双向路线 | 每次旅行路费 |
+| --- | --- |
+| 黑龙江 ↔ 上海 | 48 元 |
+| 上海 ↔ 四川 | 36 元 |
+| 上海 ↔ 广东 | 24 元 |
+| 四川 ↔ 广东 | 30 元 |
+| 四川 ↔ 新疆 | 54 元 |
 
-## Raven Fantasy Icons 来源
+费用是用于试玩的游戏数值。没有直连的地点需逐站中转，地图会提示下一站；不自动扣除整条中转路径的费用。余额不足不会移动或扣钱，仍可留在当前位置营业。返回走过的路线也要支付路费，已到访标记不会重复计数。
 
-仅复制以下 6 张图，保留全部原始素材。图标是 prototype 语义替代，不代表完整煎饼制作工序。未使用 RPG Maker 专用素材。为避免导入整个素材包，`assets/sprites/.gdignore` 将原始归档排除出 Godot 资源扫描；运行只依赖 `assets/game/ingredients/`。
+点击「收摊看地图」返回当前位置；余额、接待数、`visited_regions` 到访记录和 `travel_history` 旅行历史在本次应用运行中保留，关闭游戏后重置。五个地区为黑龙江、上海、四川、广东、新疆，目前使用相同的三种小吃和营业 BGM。黑龙江使用 `assets/visual/snow_village_stall.png`，完整显示 1536×1024；其他地区暂用 `street.png` 默认背景。地图上的目的地插图各不相同。每个地点的 `background`、`bgm`、坐标、说明，以及连线与费用集中在 `scripts/systems/travel_map.gd`，后续可逐地替换。地图继续播放标题音乐。
 
-| 食材 | 原图完整路径 | 运行时完整路径 |
-| --- | --- | --- |
-| 面包 | E:/ART/GAME/game001/assets/sprites/Separated Files/16x16/fa514.png | E:/ART/GAME/game001/assets/game/ingredients/bread.png |
-| 煎蛋 | E:/ART/GAME/game001/assets/sprites/Separated Files/16x16/fa487.png | E:/ART/GAME/game001/assets/game/ingredients/egg.png |
-| 肉 | E:/ART/GAME/game001/assets/sprites/Separated Files/16x16/fa481.png | E:/ART/GAME/game001/assets/game/ingredients/meat.png |
-| 蔬菜 | E:/ART/GAME/game001/assets/sprites/Separated Files/16x16/fa445.png | E:/ART/GAME/game001/assets/game/ingredients/vegetable.png |
-| 酱料 | E:/ART/GAME/game001/assets/sprites/Separated Files/16x16/fa469.png | E:/ART/GAME/game001/assets/game/ingredients/sauce.png |
-| 奶酪 | E:/ART/GAME/game001/assets/sprites/Separated Files/16x16/fa497.png | E:/ART/GAME/game001/assets/game/ingredients/extra.png |
+**煎饼果子**
+
+1. 从左下角拿一张「饼皮」，拖到煎饼操作板上。
+2. 把「肉」拖到饼上。
+3. 把「蔬菜」拖到饼上。
+4. 按住饼，从左向右拖动一段距离（逻辑画布 90 像素以上），在操作板上松手，卷起。
+5. 把卷好的煎饼拖到点了煎饼的游客身上。
+
+煎饼无需等待、加蛋、刷酱、翻面或包装。配料顺序固定，每种只放一次。
+
+**烤肠**
+
+1. 把右下角「生烤肠」拖到下方木桌的串签区。
+2. 从竹签筒拖一根「竹签」到木板上的烤肠。
+3. 把插好签的烤肠拖到右侧烤肠机的任意空烤位。
+4. 等待 **10 秒**。三个烤位独立计时，进度条显示「可交付」后取走。
+5. 把熟烤肠拖到点了烤肠的游客身上。
+
+**煎蛋**
+
+1. 从「鸡蛋」来源拖一颗鸡蛋到空的小煎锅。
+2. 等待 **6 秒**；显示「可交付」后拖给需要煎蛋的游客。
+3. 成功交付收入 **5 元**，煎锅恢复空闲，可以继续放蛋。
+
+煎锅一次煎一颗，不需翻面，不会焦糊。锅被占用时重复放蛋不会重置计时。煎饼、三个烤肠位和煎蛋锅可以同时操作。
+
+拖起时食材跟随鼠标，目标区域发光。拖错位置会放回原处。生肠、没插签的肠、未完成的煎饼和未熟煎蛋不能交付。
+
+**游客和营业**
+
+- 游客从右侧走入，最多三位在柜台排队；顾客离开后，后面的人会向前移动。
+- 顾客的气泡显示菜品图案和剩余数量；普通订单随机覆盖三种单品、任意两种组合、三种混合及两根烤肠。普通订单的煎饼和煎蛋每单最多一份。
+- 第一位游客固定点一份煎饼加一根烤肠，便于熟悉两条流程；后续订单随机。
+- 一份做好就能先交一份；全部收到后游客道谢离开。可以服务任何已经站定的游客。
+- `lbw`、`kun`、`mizijun` 使用 `AnimatedSprite2D` 和各自精灵表，支持四向 walking / idle、队列前移和步行离场；角色配置集中在 `character_catalog.gd`，出现权重依次为 **55 / 40 / 5**。
+- `kun` 背对玩家进入和等候，第一次到达服务位后用 back → side → front 模拟 **0.6 秒**转身；完成后才显示订单、接受交付。
+- `mizijun` 每次从当前可制作食品中生成总计 **50 份**的随机数量订单。气泡按食品聚合图标、数量和剩余总数，每次交付减一。第 49 份后仍等候，第 50 份才离开。
+- 煎饼每份 12 元，烤肠每根 6 元，煎蛋每份 5 元，单价统一来自 `snack_menu.gd`。普通顾客逐份付款；`mizijun` 前 49 份不结算，完成后一次支付「原始订单数量 × 单价」总和的 **2 倍**，倍率在角色配置中维护。错误交付不扣钱、不消耗食物。
+- 点击右上角「暂停」或按 **Esc** 暂停；再按恢复。暂停冻结烤肠、煎蛋计时、游客移动、角色动画和转身。
+- 点击「收摊看地图」返回当前驻地。收入和累计接待数在本次应用运行内保留，再营业时重新准备食物和订单。
+- 升级设备与增加菜品都是可点击的**提示占位**，没有升级效果，也不扣金币。
+- 旅行地图循环播放 `music/标题-裤衩套头我最牛.mp3`；进入营业场景后按地区配置切换音乐，目前默认 `music/黑龙江-动次打次打次秧歌会.mp3`。收摊时切回标题音乐，场景切换会停止上一首，避免叠播。音乐由项目协作者提供。
+- 当前无顾客耐心、烤焦、库存、音效、关卡结束和磁盘存档；关闭应用后收入重置。
+
+## 当前代码入口
+
+| 文件 | 职责 |
+| --- | --- |
+| `scripts/game/game.gd` | 摊位画面、鼠标/触摸拖拽、目标提示、交付和暂停 |
+| `scripts/systems/snack_kitchen.gd` | 简化制作状态、串签区、三个独立烤位、煎蛋锅 |
+| `scripts/systems/snack_menu.gd` | 当前可制作食品和唯一单价数据 |
+| `scripts/customer/tourist_queue.gd` | 随机订单、进场、排队推进、分次交付和离场 |
+| `scenes/customer/tourist.tscn`、`scripts/customer/tourist.gd` | 动态游客节点、方向、转身和状态机 |
+| `scripts/customer/character_catalog.gd` | 角色权重、行为、倍率、精灵帧配置 |
+| `scripts/customer/tourist_order_bubble.gd` | 普通与特殊订单的聚合图标、剩余数量 |
+| `scripts/ui/start_menu.gd` | 中国旅行地图、路线预览、小摊移动、开摊与占位按钮 |
+| `scripts/systems/travel_map.gd` | 五地点配置、双向路线、金币扣费、到访记录与中转路径 |
+| `assets/map/` | 简化地理轮廓与来源说明 |
+| `scripts/ui/stall_style.gd` | 中文字体与公共样式 |
+| `scripts/ui/stall_counter.gd` | 下方操作桌、锅、三个烤位与原料来源绘制 |
+| `scripts/ui/food_art.gd` | Ghost 图标、食材绘制及今日菜单 |
+| `assets/visual/` | 雪乡背景、其他地区的街道默认背景、三个角色精灵表及保留图集 |
+| `assets/game/ghost_food/` | 五张实际使用的 32×32 像素食物图 |
+| `tests/gameplay_smoke.gd` | 输入事件驱动的端到端玩法检查 |
+| `tests/travel_smoke.gd` | 旅行、路费、地区配置及地图与营业切换检查 |
+
+旧的 `scripts/cooking/`、`scripts/customer/order_manager.gd`、对应组件场景及像素素材保留作协作者上一版的参考，当前主场景不再引用。原版说明保存在 `docs/PREVIOUS_README.md`，含原有 Raven Fantasy Icons 的来源信息。
+
+早期图像使用内置 imagegen 生成；未使用《沙威玛传奇》的原始图像资源。生成方式与完整提示词见 `docs/ART_ASSETS.md`。雪乡背景和 Ghost 食物由用户提供；本轮素材清单、原始路径与正式路径见 `docs/VISUAL_UPDATE.md`。运行时不依赖被忽略的原始素材包。
 
 ## 验证
 
-在项目根目录执行 PowerShell：
+把 `godot` 替换为本机的 Godot 可执行文件路径：
 
 ```powershell
-& 'E:\ART\GAME\GODOT\Godot_v4.3\Godot_v4.3-stable_win64_console.exe' --headless --path . --editor --import --quit
-& 'E:\ART\GAME\GODOT\Godot_v4.3\Godot_v4.3-stable_win64_console.exe' --headless --path . --script res://tests/gameplay_smoke.gd
+godot --headless --path . --editor --import --quit
+godot --headless --path . --script res://tests/gameplay_smoke.gd
+godot --headless --path . --script res://tests/travel_smoke.gd
 ```
 
-测试覆盖菜单设置、开始游戏、订单生成、鼠标加料、清空、无序匹配、重复提交防护、结算延迟、错误扣分、零下限、重复食材拒绝、结算期间 ESC 返回及新局重置。原型不包含存档、升级、移动或复杂制作动画。
+自动检查覆盖制作顺序、拖拽卷起、错误落点、三种混合订单分次交付、煎蛋 6 秒边界、三烤位独立计时、并行料理、暂停、队列推进、动态角色、kun 转身、mizijun 数量和特殊付款、收摊回地图及重新营业。时间边界通过受控推进验证。运行测试时去掉 `--headless` 并追加 `-- --capture`，可在 `.godot/` 生成营业和旅行地图验证截图。
+
+这是可在 Godot 中直接继续开发的原型工程。
+
+地图检查独立覆盖点选、零余额开摊、余额不足、禁止跨节点移动、恰好够路费、重复点击防扣费、往返旅行、五站连通、地区背景、旅行后的营业结算和 BGM 切换。实际检查数量以各测试运行结束时的输出为准。
